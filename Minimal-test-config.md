@@ -50,7 +50,6 @@ function PackInit()
   Plug 'VonHeikemen/lsp-zero.nvim'
 end
 
-
 pcall(vim.cmd, 'colorscheme onedark')
 
 vim.cmd [[
