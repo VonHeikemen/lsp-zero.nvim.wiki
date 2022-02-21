@@ -28,7 +28,7 @@ local util = {}
 function PackInit()
   vim.cmd('packadd minpac')
 
-  vim.call('minpac#init', {dir = '/tmp/nvim-config'})
+  vim.call('minpac#init', {dir = vim.fn.stdpath('config')})
   local Plug = vim.fn['minpac#add']
 
   -- Plugin manager
