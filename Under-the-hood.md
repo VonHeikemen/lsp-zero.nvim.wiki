@@ -70,6 +70,7 @@ end
 ---
 -- Pretty colors
 ---
+
 vim.opt.termguicolors = true
 pcall(vim.cmd, 'colorscheme onedark')
 
@@ -216,9 +217,7 @@ require('luasnip.loaders.from_vscode').load()
 
 local cmp = require('cmp')
 
-vim.opt.completeopt:append('menu')
-vim.opt.completeopt:append('menuone')
-vim.opt.completeopt:append('noselect')
+vim.opt.completeopt = {'menu', 'menuone', 'noselect'}
 
 local cmp_select_opts = {behavior = cmp.SelectBehavior.Select}
 
@@ -330,7 +329,7 @@ cmp.setup(cmp_config)
 local suggest_state_file = vim.fn.stdpath('data') .. '/lsp-suggest.info.json'
 local suggest_state = {ok = false}
 
-User.suggest_server = function()
+function User.suggest_server()
   local path = suggest_state_file
   local ft = vim.bo.filetype
 
