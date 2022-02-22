@@ -137,8 +137,6 @@ end
 local lsp_setup = function(server, opts)
   local fmt = string.format
 
-  lsp_diagnostic()
-
   opts.capabilities = require('cmp_nvim_lsp').update_capabilities(
     vim.lsp.protocol.make_client_capabilities()
   )
@@ -193,6 +191,7 @@ local lsp_setup = function(server, opts)
   end
 end
 
+lsp_diagnostic()
 lsp_install.on_server_ready(function(server)
   util.update_state(server)
   lsp_setup(server, {autostart = true})
