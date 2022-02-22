@@ -328,6 +328,7 @@ cmp.setup(cmp_config)
 ---
 
 local suggest_state_file = vim.fn.stdpath('data') .. '/lsp-suggest.info.json'
+local suggest_state = {ok = false}
 
 User.suggest_server = function()
   local path = suggest_state_file
@@ -340,9 +341,11 @@ User.suggest_server = function()
   local state = nil
 
   if vim.fn.filereadable(path) == 0 then
-    state = util.create_state()
+    suggest_state = util.create_state()
+    state = suggest_state
   else
-    state = vim.json.decode(util.read_file(path))
+    state = suggest_state.ok and suggest_state 
+      or vim.json.decode(util.read_file(path))
   end
 
   if state.filetypes[ft] then
@@ -358,6 +361,7 @@ end
 util.create_state = function()
   local path = suggest_state_file
   local defaults = {
+    ok = true,
     servers = {},
     filetypes = {
       ['lsp-installer'] = true,
@@ -371,12 +375,10 @@ end
 
 util.update_state = function(server)
   local path = suggest_state_file
-  local state = {}
+  local state = suggest_state
 
   if vim.fn.filereadable(path) == 0 then
     state = util.create_state()
-  else
-    state = vim.json.decode(util.read_file(path))
   end
 
   if state.servers[server.name] then
@@ -404,6 +406,7 @@ vim.cmd([[
 ---
 -- Utility functions
 ---
+
 local uv = vim.loop
 
 util.check_back_space = function()
