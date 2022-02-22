@@ -25,7 +25,7 @@ _G.User = {}
 -- Local variables for functions
 local util = {}
 
-function PackInit()
+function User.PackInit()
   vim.cmd('packadd minpac')
 
   vim.call('minpac#init', {dir = vim.fn.stdpath('config')})
@@ -56,9 +56,9 @@ end
 
 -- Create commands to mange plugins
 vim.cmd([[
-  command! PackUpdate lua PackInit(); vim.call('minpac#update')
-  command! PackClean  lua PackInit(); vim.call('minpac#clean')
-  command! PackStatus lua PackInit(); vim.call('minpac#status')
+  command! PackUpdate lua User.PackInit(); vim.call('minpac#update')
+  command! PackClean  lua User.PackInit(); vim.call('minpac#clean')
+  command! PackStatus lua User.PackInit(); vim.call('minpac#status')
 ]])
 
 if install_plugins then
@@ -375,10 +375,13 @@ end
 
 util.update_state = function(server)
   local path = suggest_state_file
-  local state = suggest_state
+  local state = nil
 
   if vim.fn.filereadable(path) == 0 then
     state = util.create_state()
+  else
+    state = suggest_state.ok and suggest_state 
+      or vim.json.decode(util.read_file(path))
   end
 
   if state.servers[server.name] then
