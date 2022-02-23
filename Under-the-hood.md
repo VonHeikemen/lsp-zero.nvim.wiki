@@ -54,7 +54,7 @@ function User.PackInit()
   Plug 'rafamadriz/friendly-snippets'
 end
 
--- Create commands to mange plugins
+-- Create commands to manage plugins
 vim.cmd([[
   command! PackUpdate lua User.PackInit(); vim.call('minpac#update')
   command! PackClean  lua User.PackInit(); vim.call('minpac#clean')
@@ -63,7 +63,7 @@ vim.cmd([[
 
 if install_plugins then
   vim.cmd('PackUpdate')
-  vim.notify('Restart neovim to apply changes', vim.log.levels.INFO)
+  vim.notify('Restart neovim after plugins are downloaded', vim.log.levels.INFO)
   return
 end
 
@@ -135,12 +135,14 @@ local lsp_diagnostic = function()
   })
 end
 
+local lsp_capabilities = require('cmp_nvim_lsp').update_capabilities(
+  vim.lsp.protocol.make_client_capabilities()
+)
+
 local lsp_setup = function(server, opts)
   local fmt = string.format
 
-  opts.capabilities = require('cmp_nvim_lsp').update_capabilities(
-    vim.lsp.protocol.make_client_capabilities()
-  )
+  opts.capabilities = lsp_capabilities
 
   opts.on_attach = function(client, bufnr)
     lsp_keymaps(bufnr)
@@ -152,20 +154,6 @@ local lsp_setup = function(server, opts)
     command('LspFormat', 'vim.lsp.buf.formatting()', '-buffer')
     command('LspWorkspaceRemove', 'vim.lsp.buf.remove_workspace_folder()', '-buffer')
   end
-
-  vim.lsp.handlers['textDocument/hover'] = vim.lsp.with(
-    vim.lsp.handlers.hover,
-    {
-      border = 'rounded',
-    }
-  )
-
-  vim.lsp.handlers['textDocument/signatureHelp'] = vim.lsp.with(
-    vim.lsp.handlers.signature_help,
-    {
-      border = 'rounded',
-    }
-  )
 
   -- using plain lspconfig whenever possible
   local lsp = lspconfig[server.name]
@@ -197,6 +185,28 @@ lsp_install.on_server_ready(function(server)
   util.update_state(server)
   lsp_setup(server, {autostart = true})
 end)
+
+vim.lsp.handlers['textDocument/hover'] = vim.lsp.with(
+  vim.lsp.handlers.hover,
+  {
+    border = 'rounded',
+  }
+)
+
+vim.lsp.handlers['textDocument/signatureHelp'] = vim.lsp.with(
+  vim.lsp.handlers.signature_help,
+  {
+    border = 'rounded',
+  }
+)
+
+
+local command = function(name, str)
+  vim.cmd(string.format('command! %s lua %s', name, str))
+end
+
+command('LspWorkspaceAdd', 'vim.lsp.buf.add_workspace_folder()')
+command('LspWorkspaceList', 'vim.notify(vim.inspect(vim.lsp.buf.list_workspace_folders()))')
 
 ---
 -- Snippet engine setup
