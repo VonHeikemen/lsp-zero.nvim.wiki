@@ -163,10 +163,6 @@ local lsp_setup = function(server, opts)
 end
 
 lsp_diagnostic()
-lsp_install.on_server_ready(function(server)
-  util.update_state(server)
-  lsp_setup(server, {autostart = true})
-end)
 
 vim.lsp.handlers['textDocument/hover'] = vim.lsp.with(
   vim.lsp.handlers.hover,
@@ -182,13 +178,17 @@ vim.lsp.handlers['textDocument/signatureHelp'] = vim.lsp.with(
   }
 )
 
-
 local command = function(name, str)
   vim.cmd(string.format('command! %s lua %s', name, str))
 end
 
 command('LspWorkspaceAdd', 'vim.lsp.buf.add_workspace_folder()')
 command('LspWorkspaceList', 'vim.notify(vim.inspect(vim.lsp.buf.list_workspace_folders()))')
+
+lsp_install.on_server_ready(function(server)
+  util.update_state(server)
+  lsp_setup(server, {autostart = true})
+end)
 
 ---
 -- Snippet engine setup
