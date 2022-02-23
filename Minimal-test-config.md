@@ -28,7 +28,7 @@ function PackInit()
   Plug('k-takata/minpac', {type = 'opt'})
 
   -- Colorscheme
-  Plug 'mjlbach/onedark.nvim'
+  Plug 'joshdick/onedark.vim'
 
   -- LSP Support
   Plug 'neovim/nvim-lspconfig'
