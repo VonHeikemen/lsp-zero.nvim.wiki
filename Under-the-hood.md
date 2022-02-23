@@ -155,28 +155,10 @@ local lsp_setup = function(server, opts)
     command('LspWorkspaceRemove', 'vim.lsp.buf.remove_workspace_folder()', '-buffer')
   end
 
-  -- using plain lspconfig whenever possible
-  local lsp = lspconfig[server.name]
-
-  if lsp == nil then
-    server:setup(opts)
-    return
-  end
-
-  local default_opts = server:get_default_options()
-
-  if default_opts.cmd and opts.cmd == nil then
-    opts.cmd = default_opts.cmd
-  end
-
-  if default_opts.cmd_env and opts.cmd_env == nil then
-    opts.cmd_env = default_opts.cmd_env
-  end
-
-  lsp.setup(opts)
+  server:setup_lsp(opts)
 
   if opts.autostart then
-    lsp.manager.try_add_wrapper()
+    lspconfig[server.name].manager.try_add_wrapper()
   end
 end
 
