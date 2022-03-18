@@ -60,12 +60,11 @@ vim.cmd [[
 
 if install_plugins then
   vim.cmd('PackUpdate')
+  return
 end
 
-local ok, lsp = pcall(require, 'lsp-zero')
+local lsp = require('lsp-zero')
 
-if ok then
-  lsp.preset('recommended')
-  lsp.setup()
-end
+lsp.preset('recommended')
+lsp.setup()
 ```
