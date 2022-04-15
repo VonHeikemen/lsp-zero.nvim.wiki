@@ -229,10 +229,15 @@ local cmp_config = {
     {name = 'buffer', keyword_length = 3},
     {name = 'luasnip', keyword_length = 2},
   },
-  documentation = {
-    maxheight = 15,
-    maxwidth = 50,
-    border = { "╭", "─", "╮", "│", "╯", "─", "╰", "│" },
+  window = {
+    documentation = vim.tbl_deep_extend(
+      'force',
+      cmp.config.window.bordered(),
+      {
+        max_height = 15,
+        max_width = 60,
+      }
+    )
   },
   formatting = {
     fields = {'abbr', 'menu', 'kind'},
