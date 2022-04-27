@@ -26,7 +26,7 @@ local user_cmds = vim.api.nvim_create_augroup('user_cmds', {clear = true})
 -- Local variables for functions
 local util = {}
 
-function pack_init()
+local pack_init = function()
   vim.cmd('packadd minpac')
 
   vim.call('minpac#init', {dir = vim.fn.stdpath('config')})
@@ -55,7 +55,7 @@ function pack_init()
   Plug 'rafamadriz/friendly-snippets'
 end
 
-local function pack_cmd(action)
+local pack_cmd = function(action)
   return function() pack_init(); vim.call(action) end
 end
 
@@ -333,7 +333,7 @@ cmp.setup(cmp_config)
 local suggest_state_file = vim.fn.stdpath('data') .. '/lsp-suggest.info.json'
 local suggest_state = {ok = false}
 
-local function suggest_server()
+local suggest_server = function()
   local path = suggest_state_file
   local ft = vim.bo.filetype
 
