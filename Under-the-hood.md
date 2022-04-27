@@ -19,13 +19,14 @@ if vim.fn.empty(vim.fn.glob(install_path)) > 0 then
   install_plugins = true
 end
 
--- Global variable for functions
-_G.User = {}
+local command = vim.api.nvim_create_user_command
+local autocmd = vim.api.nvim_create_autocmd
+local user_cmds = vim.api.nvim_create_augroup('user_cmds', {clear = true})
 
 -- Local variables for functions
 local util = {}
 
-function User.PackInit()
+function pack_init()
   vim.cmd('packadd minpac')
 
   vim.call('minpac#init', {dir = vim.fn.stdpath('config')})
@@ -54,12 +55,14 @@ function User.PackInit()
   Plug 'rafamadriz/friendly-snippets'
 end
 
+local function pack_cmd(action)
+  return function() pack_init(); vim.call(action) end
+end
+
 -- Create commands to manage plugins
-vim.cmd([[
-  command! PackUpdate lua User.PackInit(); vim.call('minpac#update')
-  command! PackClean  lua User.PackInit(); vim.call('minpac#clean')
-  command! PackStatus lua User.PackInit(); vim.call('minpac#status')
-]])
+command('PackUpdate', pack_cmd('minpac#update'), {desc = 'Update plugins'})
+command('PackClean', pack_cmd('minpac#clean'), {desc = 'Remove unlisted plugins'})
+command('PackStatus', pack_cmd('minpac#status'), {desc = "Open minpac's progress window"})
 
 if install_plugins then
   vim.cmd('PackUpdate')
@@ -83,8 +86,8 @@ local lspconfig = require('lspconfig')
 
 local lsp_keymaps = function(bufnr)
   local map = function(m, lhs, rhs)
-    local opts = {noremap = true, silent = true}
-    vim.api.nvim_buf_set_keymap(bufnr, m, lhs, rhs, opts)
+    local opts = {remap = false, silent = true, buffer = bufnr}
+    vim.keymap.set(m, lhs, rhs, opts)
   end
 
   -- LSP actions
@@ -141,25 +144,25 @@ local lsp_capabilities = require('cmp_nvim_lsp').update_capabilities(
 )
 
 local lsp_setup = function(server, opts)
-  local fmt = string.format
-
   opts.capabilities = lsp_capabilities
 
   opts.on_attach = function(client, bufnr)
     lsp_keymaps(bufnr)
-    local command = function(name, str, attr)
-      attr = attr or ''
-      vim.cmd(fmt('command! %s %s lua %s', attr, name, str))
-    end
 
-    command('LspFormat', 'vim.lsp.buf.formatting()', '-buffer')
-    command('LspWorkspaceRemove', 'vim.lsp.buf.remove_workspace_folder()', '-buffer')
+    command('LspFormat', function()
+      vim.lsp.buf.formatting()
+    end, {buffer = bufnr, desc = 'Format buffer with language server'})
+
+    command('LspWorkspaceRemove', function()
+      vim.lsp.buf.remove_workspace_folder()
+    end, {buffer = bufnr, desc = 'Remove folder from workspace'})
   end
 
-  server:setup_lsp(opts)
+  local lsp = lspconfig[server.name]
+  lsp.setup(opts)
 
-  if opts.autostart then
-    lspconfig[server.name].manager.try_add_wrapper()
+  if lsp.manager and opts.autostart then
+    lsp.manager.try_add_wrapper()
   end
 end
 
@@ -179,12 +182,15 @@ vim.lsp.handlers['textDocument/signatureHelp'] = vim.lsp.with(
   }
 )
 
-local command = function(name, str)
-  vim.cmd(string.format('command! %s lua %s', name, str))
-end
+command('LspWorkspaceAdd', function() 
+  vim.lsp.buf.add_workspace_folder()
+end, {desc = 'Add folder to workspace'})
 
-command('LspWorkspaceAdd', 'vim.lsp.buf.add_workspace_folder()')
-command('LspWorkspaceList', 'vim.notify(vim.inspect(vim.lsp.buf.list_workspace_folders()))')
+command('LspWorkspaceList', function()
+  vim.notify(vim.inspect(vim.lsp.buf.list_workspace_folders()))
+end, {desc = 'List workspace folders'})
+
+lsp_install.setup({})
 
 lsp_install.on_server_ready(function(server)
   util.update_state(server)
@@ -327,7 +333,7 @@ cmp.setup(cmp_config)
 local suggest_state_file = vim.fn.stdpath('data') .. '/lsp-suggest.info.json'
 local suggest_state = {ok = false}
 
-function User.suggest_server()
+local function suggest_server()
   local path = suggest_state_file
   local ft = vim.bo.filetype
 
@@ -396,12 +402,12 @@ util.update_state = function(server)
   util.write_file(path, vim.json.encode(state))
 end
 
-vim.cmd([[
-  augroup user_cmds
-    autocmd!
-    autocmd FileType * lua vim.defer_fn(User.suggest_server, 5)
-  augroup END
-]])
+autocmd('FileType', {
+  pattern = '*',
+  group = user_cmds,
+  desc = 'Suggest language server',
+  callback = suggest_server
+})
 
 ---
 -- Utility functions
