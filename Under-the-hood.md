@@ -148,14 +148,15 @@ local lsp_setup = function(server, opts)
 
   opts.on_attach = function(client, bufnr)
     lsp_keymaps(bufnr)
+    local buf_command = vim.api.nvim_buf_create_user_command
 
-    command('LspFormat', function()
+    buf_command(bufnr, 'LspFormat', function()
       vim.lsp.buf.formatting()
-    end, {buffer = bufnr, desc = 'Format buffer with language server'})
+    end, {desc = 'Format buffer with language server'})
 
-    command('LspWorkspaceRemove', function()
+    buf_command(bufnr, 'LspWorkspaceRemove', function()
       vim.lsp.buf.remove_workspace_folder()
-    end, {buffer = bufnr, desc = 'Remove folder from workspace'})
+    end, {desc = 'Remove folder from workspace'})
   end
 
   local lsp = lspconfig[server.name]
@@ -406,7 +407,9 @@ autocmd('FileType', {
   pattern = '*',
   group = user_cmds,
   desc = 'Suggest language server',
-  callback = suggest_server
+  callback = function()
+    vim.defer_fn(suggest_server, 5)
+  end
 })
 
 ---
