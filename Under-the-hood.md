@@ -186,11 +186,13 @@ command('LspWorkspaceList', function()
   vim.notify(vim.inspect(vim.lsp.buf.list_workspace_folders()))
 end, {desc = 'List workspace folders'})
 
-lsp_install.setup({})
+local init_servers = function()
+  lsp_install.setup({})
 
-for _, server in pairs(lsp_install.get_installed_servers()) do
-  util.update_state(server)
-  lsp_setup(server, {})
+  for _, server in pairs(lsp_install.get_installed_servers()) do
+    util.update_state(server)
+    lsp_setup(server, {})
+  end
 end
 
 ---
@@ -435,4 +437,6 @@ util.read_file = function(path)
   assert(uv.fs_close(fd))
   return contents
 end
+
+init_servers()
 ```
