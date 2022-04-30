@@ -159,12 +159,7 @@ local lsp_setup = function(server, opts)
     end, {desc = 'Remove folder from workspace'})
   end
 
-  local lsp = lspconfig[server.name]
-  lsp.setup(opts)
-
-  if lsp.manager and opts.autostart then
-    lsp.manager.try_add_wrapper()
-  end
+  lspconfig[server.name].setup(opts)
 end
 
 lsp_diagnostic()
