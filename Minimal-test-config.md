@@ -18,7 +18,7 @@ if vim.fn.empty(vim.fn.glob(install_path)) > 0 then
   install_plugins = true
 end
 
-function PackInit()
+local pack_init = function()
   vim.cmd('packadd minpac')
 
   vim.call('minpac#init', {dir = '/tmp/nvim-config'})
@@ -52,11 +52,15 @@ end
 
 pcall(vim.cmd, 'colorscheme onedark')
 
-vim.cmd [[
-  command! PackUpdate lua PackInit(); vim.call('minpac#update')
-  command! PackClean  lua PackInit(); vim.call('minpac#clean')
-  command! PackStatus lua PackInit(); vim.call('minpac#status')
-]]
+-- Create commands to manage plugins
+local command = vim.api.nvim_create_user_command
+local pack_cmd = function(action)
+  return function() pack_init(); vim.call(action) end
+end
+
+command('PackUpdate', pack_cmd('minpac#update'), {desc = 'Update plugins'})
+command('PackClean', pack_cmd('minpac#clean'), {desc = 'Remove unlisted plugins'})
+command('PackStatus', pack_cmd('minpac#status'), {desc = "Open minpac's progress window"})
 
 if install_plugins then
   vim.cmd('PackUpdate')
