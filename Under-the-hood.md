@@ -193,10 +193,10 @@ end, {desc = 'List workspace folders'})
 
 lsp_install.setup({})
 
-lsp_install.on_server_ready(function(server)
+for _, server in pairs(lsp_install.get_installed_servers()) do
   util.update_state(server)
-  lsp_setup(server, {autostart = true})
-end)
+  lsp_setup(server, {})
+end
 
 ---
 -- Snippet engine setup
