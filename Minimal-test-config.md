@@ -33,6 +33,8 @@ local pack_init = function()
   -- LSP Support
   Plug 'neovim/nvim-lspconfig'
   Plug 'williamboman/nvim-lsp-installer'
+  Plug 'williamboman/mason.nvim'
+  Plug 'williamboman/mason-lspconfig.nvim'
 
   -- Autocompletion
   Plug 'hrsh7th/nvim-cmp'
