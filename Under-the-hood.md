@@ -40,7 +40,8 @@ local pack_init = function()
 
   -- LSP Support
   Plug 'neovim/nvim-lspconfig'
-  Plug 'williamboman/nvim-lsp-installer'
+  Plug 'williamboman/mason.nvim'
+  Plug 'williamboman/mason-lspconfig.nvim'
 
   -- Autocompletion
   Plug 'hrsh7th/nvim-cmp'
@@ -81,7 +82,6 @@ pcall(vim.cmd, 'colorscheme onedark')
 -- LSP Support
 ---
 
-local lsp_install = require('nvim-lsp-installer')
 local lspconfig = require('lspconfig')
 
 local lsp_keymaps = function(bufnr)
@@ -159,7 +159,7 @@ local lsp_setup = function(server, opts)
     end, {desc = 'Remove folder from workspace'})
   end
 
-  lspconfig[server.name].setup(opts)
+  lspconfig[server].setup(opts)
 end
 
 lsp_diagnostic()
@@ -186,14 +186,17 @@ command('LspWorkspaceList', function()
   vim.notify(vim.inspect(vim.lsp.buf.list_workspace_folders()))
 end, {desc = 'List workspace folders'})
 
-local init_servers = function()
-  lsp_install.setup({})
 
-  for _, server in pairs(lsp_install.get_installed_servers()) do
-    util.update_state(server)
-    lsp_setup(server, {})
-  end
+require('mason').setup({})
+require('mason-lspconfig').setup({})
+
+local init_servers = function()
+  util.update_state(server)
+  lsp_setup(server, {})
 end
+
+require('mason-lspconfig').setup_handlers({init_servers})
+
 
 ---
 -- Snippet engine setup
@@ -365,7 +368,6 @@ util.create_state = function()
     ok = true,
     servers = {},
     filetypes = {
-      ['lsp-installer'] = true,
       qf = true
     },
   }
@@ -385,13 +387,13 @@ util.update_state = function(server)
       or vim.json.decode(util.read_file(path))
   end
 
-  if state.servers[server.name] then
+  if state.servers[server] then
     return
   end
 
-  state.servers[server.name] = true
+  state.servers[server] = true
 
-  local fts = server:get_supported_filetypes()
+  local fts = util.server_filetypes(server)
 
   for _, ft in ipairs(fts) do
     state.filetypes[ft] = true
@@ -438,5 +440,19 @@ util.read_file = function(path)
   return contents
 end
 
-init_servers()
+util.server_filetypes = function(name)
+  local exceptions = {
+    awk_ls = {'awk'},
+    vdmj = {'vdmsl', 'vdmpp', 'vdmrt'},
+  }
+
+  if exceptions[name] then
+    return exceptions[name]
+  end
+
+  local mod = 'lspconfig.server_configurations.%s'
+  local server = require(mod:format(name))
+
+  return server.default_config.filetypes or {}
+end
 ```
