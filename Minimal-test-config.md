@@ -1,6 +1,6 @@
 This minimal config will install all plugins in `/tmp/nvim-config/`.
 
-Keep in mind `nvim-lsp-installer` downloads the servers in `vim.stdpath('data')`. If you wish to remove all servers use `LspUninstallAll`.
+Keep in mind `mason.nvim` downloads the servers in `vim.stdpath('data')`. If you wish to remove all servers use `MasonUninstallAll`.
 
 ```lua
 vim.opt.runtimepath:remove(vim.fn.expand('~/.config/nvim'))
