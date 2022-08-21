@@ -190,7 +190,7 @@ end, {desc = 'List workspace folders'})
 require('mason').setup({})
 require('mason-lspconfig').setup({})
 
-local init_servers = function()
+local init_servers = function(server)
   util.update_state(server)
   lsp_setup(server, {})
 end
