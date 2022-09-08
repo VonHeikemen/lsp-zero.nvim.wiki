@@ -1,6 +1,6 @@
 This minimal config will install all plugins in `/tmp/nvim-config/`.
 
-Keep in mind `mason.nvim` downloads the servers in `vim.stdpath('data')`. If you wish to remove all servers use `MasonUninstallAll`.
+Keep in mind `mason.nvim` downloads the servers in `vim.fn.stdpath('data')`. If you wish to remove all servers use `MasonUninstallAll`.
 
 ```lua
 vim.opt.runtimepath:remove(vim.fn.expand('~/.config/nvim'))
