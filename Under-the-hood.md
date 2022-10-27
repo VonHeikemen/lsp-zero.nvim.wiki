@@ -14,8 +14,6 @@ So let me show you the code used to configure the LSP servers and the autocomple
 -- LSP Support
 ---
 
-local lspconfig = require('lspconfig')
-
 local function lsp_keymaps(bufnr)
   local map = function(m, lhs, rhs)
     local opts = {remap = false, silent = true, buffer = bufnr}
@@ -119,6 +117,7 @@ local function server_setup(server, opts)
     end
   end
 
+  local lspconfig = require('lspconfig')
   lspconfig[server].setup(opts)
 end
 
