@@ -7,84 +7,16 @@ lsp.preset('recommended')
 lsp.setup()
 ```
 
-I took some time to write a self contained configuration that bundles all the features in `lsp.preset('recommended')`.
+So let me show you the code used to configure the LSP servers and the autocomplete plugin.
 
 ```lua
--- Install minpac
-local install_path = vim.fn.stdpath('config') .. '/pack/minpac/opt/minpac'
-local install_plugins = false
-
-if vim.fn.empty(vim.fn.glob(install_path)) > 0 then
-  vim.cmd('!git clone https://github.com/k-takata/minpac ' .. install_path)
-  install_plugins = true
-end
-
-local command = vim.api.nvim_create_user_command
-local autocmd = vim.api.nvim_create_autocmd
-local user_cmds = vim.api.nvim_create_augroup('user_cmds', {clear = true})
-
--- Local variables for functions
-local util = {}
-
-local pack_init = function()
-  vim.cmd('packadd minpac')
-
-  vim.call('minpac#init', {dir = vim.fn.stdpath('config')})
-  local Plug = vim.fn['minpac#add']
-
-  -- Plugin manager
-  Plug('k-takata/minpac', {type = 'opt'})
-
-  -- Colorscheme
-  Plug 'joshdick/onedark.vim'
-
-  -- LSP Support
-  Plug 'neovim/nvim-lspconfig'
-  Plug 'williamboman/mason.nvim'
-  Plug 'williamboman/mason-lspconfig.nvim'
-
-  -- Autocompletion
-  Plug 'hrsh7th/nvim-cmp'
-  Plug 'hrsh7th/cmp-buffer'
-  Plug 'hrsh7th/cmp-path'
-  Plug 'saadparwaiz1/cmp_luasnip'
-  Plug 'hrsh7th/cmp-nvim-lsp'
-  Plug 'hrsh7th/cmp-nvim-lua'
-
-  -- Snippets
-  Plug 'L3MON4D3/LuaSnip'
-  Plug 'rafamadriz/friendly-snippets'
-end
-
-local pack_cmd = function(action)
-  return function() pack_init(); vim.call(action) end
-end
-
--- Create commands to manage plugins
-command('PackUpdate', pack_cmd('minpac#update'), {desc = 'Update plugins'})
-command('PackClean', pack_cmd('minpac#clean'), {desc = 'Remove unlisted plugins'})
-command('PackStatus', pack_cmd('minpac#status'), {desc = "Open minpac's progress window"})
-
-if install_plugins then
-  vim.cmd('PackUpdate')
-  vim.notify('Restart neovim after plugins are downloaded', vim.log.levels.INFO)
-  return
-end
-
----
--- Pretty colors
----
-
-vim.opt.termguicolors = true
-pcall(vim.cmd, 'colorscheme onedark')
-
 ---
 -- LSP Support
 ---
 
 local lspconfig = require('lspconfig')
 
-local lsp_keymaps = function(bufnr)
+local function lsp_keymaps(bufnr)
   local map = function(m, lhs, rhs)
     local opts = {remap = false, silent = true, buffer = bufnr}
     vim.keymap.set(m, lhs, rhs, opts)
@@ -108,7 +40,7 @@ local lsp_keymaps = function(bufnr)
   map('n', ']d', '<cmd>lua vim.diagnostic.goto_next()<cr>')
 end
 
-local lsp_diagnostic = function()
+local function lsp_settings()
   local sign = function(opts)
     vim.fn.sign_define(opts.name, {
       texthl = opts.name,
@@ -137,63 +69,69 @@ local lsp_diagnostic = function()
       prefix = '',
     },
   })
+
+  vim.lsp.handlers['textDocument/hover'] = vim.lsp.with(
+    vim.lsp.handlers.hover,
+    {
+      border = 'rounded',
+    }
+  )
+
+  vim.lsp.handlers['textDocument/signatureHelp'] = vim.lsp.with(
+    vim.lsp.handlers.signature_help,
+    {
+      border = 'rounded',
+    }
+  )
+
+  local command = vim.api.nvim_create_user_command
+
+  command('LspWorkspaceAdd', function()
+    vim.lsp.buf.add_workspace_folder()
+  end, {desc = 'Add folder to workspace'})
+
+  command('LspWorkspaceList', function()
+    vim.notify(vim.inspect(vim.lsp.buf.list_workspace_folders()))
+  end, {desc = 'List workspace folders'})
 end
 
-local lsp_capabilities = require('cmp_nvim_lsp').default_capabilities()
+local function server_setup(server, opts)
+  opts = opts or {}
+  local custom_attach = opts.on_attach
 
-local lsp_setup = function(server, opts)
-  opts.capabilities = lsp_capabilities
+  opts.capabilities = require('cmp_nvim_lsp').default_capabilities()
 
   opts.on_attach = function(client, bufnr)
-    lsp_keymaps(bufnr)
     local buf_command = vim.api.nvim_buf_create_user_command
 
+    lsp_keymaps(bufnr)
+
     buf_command(bufnr, 'LspFormat', function()
-      vim.lsp.buf.formatting()
+      vim.lsp.buf.format()
     end, {desc = 'Format buffer with language server'})
 
     buf_command(bufnr, 'LspWorkspaceRemove', function()
       vim.lsp.buf.remove_workspace_folder()
     end, {desc = 'Remove folder from workspace'})
+
+    if custom_attach then
+      custom_attach(client, bufnr)
+    end
   end
 
   lspconfig[server].setup(opts)
 end
 
-lsp_diagnostic()
-
-vim.lsp.handlers['textDocument/hover'] = vim.lsp.with(
-  vim.lsp.handlers.hover,
-  {
-    border = 'rounded',
-  }
-)
-
-vim.lsp.handlers['textDocument/signatureHelp'] = vim.lsp.with(
-  vim.lsp.handlers.signature_help,
-  {
-    border = 'rounded',
-  }
-)
-
-command('LspWorkspaceAdd', function() 
-  vim.lsp.buf.add_workspace_folder()
-end, {desc = 'Add folder to workspace'})
-
-command('LspWorkspaceList', function()
-  vim.notify(vim.inspect(vim.lsp.buf.list_workspace_folders()))
-end, {desc = 'List workspace folders'})
-
+lsp_settings()
 
 require('mason').setup({})
 require('mason-lspconfig').setup({})
 
-local init_servers = function(server)
-  util.update_state(server)
-  lsp_setup(server, {})
-end
-
-require('mason-lspconfig').setup_handlers({init_servers})
+require('mason-lspconfig').setup_handlers({
+  function(name)
+    server_setup(name, {})
+  end
+})
 
 
 ---
@@ -208,6 +146,7 @@ luasnip.config.set_config({
 })
 
 require('luasnip.loaders.from_vscode').load()
+
 
 ---
 -- Autocompletion
@@ -227,7 +166,7 @@ local cmp_config = {
     expand = function(args)
       luasnip.lsp_expand(args.body)
     end,
-  }, 
+  },
   sources = {
     {name = 'path'},
     {name = 'nvim_lsp', keyword_length = 3},
@@ -260,7 +199,7 @@ local cmp_config = {
   },
   mapping = {
     -- confirm selection
-    ['<CR>'] = cmp.mapping.confirm({select = true}),
+    ['<CR>'] = cmp.mapping.confirm({select = false}),
 
     -- navigate items on the list
     ['<Up>'] = cmp.mapping.select_prev_item(cmp_select_opts),
@@ -302,9 +241,11 @@ local cmp_config = {
     -- when line is empty, insert a tab character
     -- else, activate completion
     ['<Tab>'] = cmp.mapping(function(fallback)
+      local col = vim.fn.col('.') - 1
+
       if cmp.visible() then
         cmp.select_next_item(cmp_select_opts)
-      elseif util.check_back_space() then
+      elseif col == 0 or vim.fn.getline('.'):sub(col, col):match('%s') then
         fallback()
       else
         cmp.complete()
@@ -324,133 +265,4 @@ local cmp_config = {
 }
 
 cmp.setup(cmp_config)
-
----
--- Suggest servers
----
-
-local suggest_state_file = vim.fn.stdpath('data') .. '/lsp-suggest.info.json'
-local suggest_state = {ok = false}
-
-local suggest_server = function()
-  local path = suggest_state_file
-  local ft = vim.bo.filetype
-
-  if vim.bo.buftype == 'prompt' or ft == '' or ft == nil then
-    return
-  end
-
-  local state = nil
-
-  if vim.fn.filereadable(path) == 0 then
-    suggest_state = util.create_state()
-    state = suggest_state
-  else
-    state = suggest_state.ok and suggest_state 
-      or vim.json.decode(util.read_file(path))
-  end
-
-  if state.filetypes[ft] then
-    return
-  end
-
-  state.filetypes[ft] = true
-  util.write_file(path, vim.json.encode(state))
-
-  vim.cmd('LspInstall')
-end
-
-util.create_state = function()
-  local path = suggest_state_file
-  local defaults = {
-    ok = true,
-    servers = {},
-    filetypes = {
-      qf = true
-    },
-  }
-
-  util.write_file(path, vim.json.encode(defaults))
-  return defaults
-end
-
-util.update_state = function(server)
-  local path = suggest_state_file
-  local state = nil
-
-  if vim.fn.filereadable(path) == 0 then
-    state = util.create_state()
-  else
-    state = suggest_state.ok and suggest_state 
-      or vim.json.decode(util.read_file(path))
-  end
-
-  if state.servers[server] then
-    return
-  end
-
-  state.servers[server] = true
-
-  local fts = util.server_filetypes(server)
-
-  for _, ft in ipairs(fts) do
-    state.filetypes[ft] = true
-  end
-
-  util.write_file(path, vim.json.encode(state))
-end
-
-autocmd('FileType', {
-  pattern = '*',
-  group = user_cmds,
-  desc = 'Suggest language server',
-  callback = function()
-    vim.defer_fn(suggest_server, 5)
-  end
-})
-
----
--- Utility functions
----
-
-local uv = vim.loop
-
-util.check_back_space = function()
-  local col = vim.fn.col('.') - 1
-  if col == 0 or vim.fn.getline('.'):sub(col, col):match('%s') then
-    return true
-  else
-    return false
-  end
-end
-
-util.write_file = function(path, contents)
-  local fd = assert(uv.fs_open(path, 'w', 438))
-  uv.fs_write(fd, contents, -1)
-  assert(uv.fs_close(fd))
-end
-
-util.read_file = function(path)
-  local fd = assert(uv.fs_open(path, 'r', 438))
-  local fstat = assert(uv.fs_fstat(fd))
-  local contents = assert(uv.fs_read(fd, fstat.size, 0))
-  assert(uv.fs_close(fd))
-  return contents
-end
-
-util.server_filetypes = function(name)
-  local exceptions = {
-    awk_ls = {'awk'},
-    vdmj = {'vdmsl', 'vdmpp', 'vdmrt'},
-  }
-
-  if exceptions[name] then
-    return exceptions[name]
-  end
-
-  local mod = 'lspconfig.server_configurations.%s'
-  local server = require(mod:format(name))
-
-  return server.default_config.filetypes or {}
-end
 ```
