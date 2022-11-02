@@ -91,6 +91,10 @@ local function lsp_settings()
   command('LspWorkspaceList', function()
     vim.notify(vim.inspect(vim.lsp.buf.list_workspace_folders()))
   end, {desc = 'List workspace folders'})
+
+  command('LspWorkspaceRemove', function()
+    vim.lsp.buf.remove_workspace_folder()
+  end, {desc = 'Remove folder from workspace'})
 end
 
 local function lsp_attach(client, bufnr)
@@ -101,10 +105,6 @@ local function lsp_attach(client, bufnr)
   buf_command(bufnr, 'LspFormat', function()
     vim.lsp.buf.format()
   end, {desc = 'Format buffer with language server'})
-
-  buf_command(bufnr, 'LspWorkspaceRemove', function()
-    vim.lsp.buf.remove_workspace_folder()
-  end, {desc = 'Remove folder from workspace'})
 end
 
 local function server_setup(server, opts)
