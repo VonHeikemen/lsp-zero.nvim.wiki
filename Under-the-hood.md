@@ -93,25 +93,27 @@ local function lsp_settings()
   end, {desc = 'List workspace folders'})
 end
 
+local function lsp_attach(client, bufnr)
+  local buf_command = vim.api.nvim_buf_create_user_command
+
+  lsp_keymaps(bufnr)
+
+  buf_command(bufnr, 'LspFormat', function()
+    vim.lsp.buf.format()
+  end, {desc = 'Format buffer with language server'})
+
+  buf_command(bufnr, 'LspWorkspaceRemove', function()
+    vim.lsp.buf.remove_workspace_folder()
+  end, {desc = 'Remove folder from workspace'})
+end
+
 local function server_setup(server, opts)
   opts = opts or {}
   local custom_attach = opts.on_attach
 
   opts.capabilities = require('cmp_nvim_lsp').default_capabilities()
-
   opts.on_attach = function(client, bufnr)
-    local buf_command = vim.api.nvim_buf_create_user_command
-
-    lsp_keymaps(bufnr)
-
-    buf_command(bufnr, 'LspFormat', function()
-      vim.lsp.buf.format()
-    end, {desc = 'Format buffer with language server'})
-
-    buf_command(bufnr, 'LspWorkspaceRemove', function()
-      vim.lsp.buf.remove_workspace_folder()
-    end, {desc = 'Remove folder from workspace'})
-
+    lsp_attach(client, bufnr)
     if custom_attach then
       custom_attach(client, bufnr)
     end
