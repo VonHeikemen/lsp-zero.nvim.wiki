@@ -107,30 +107,17 @@ local function lsp_attach(client, bufnr)
   end, {desc = 'Format buffer with language server'})
 end
 
-local function server_setup(server, opts)
-  opts = opts or {}
-  local custom_attach = opts.on_attach
-
-  opts.capabilities = require('cmp_nvim_lsp').default_capabilities()
-  opts.on_attach = function(client, bufnr)
-    lsp_attach(client, bufnr)
-    if custom_attach then
-      custom_attach(client, bufnr)
-    end
-  end
-
-  local lspconfig = require('lspconfig')
-  lspconfig[server].setup(opts)
-end
-
 lsp_settings()
 
 require('mason').setup({})
 require('mason-lspconfig').setup({})
 
 require('mason-lspconfig').setup_handlers({
-  function(name)
-    server_setup(name, {})
+  function(server_name)
+    require('lspconfig')[server_name].setup({
+      on_attach = lsp_attach,
+      capabilities = require('cmp_nvim_lsp').default_capabilities(),
+    })
   end
 })
 
