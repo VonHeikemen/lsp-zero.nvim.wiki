@@ -6,11 +6,13 @@ Keep in mind `mason.nvim` downloads the servers in `vim.fn.stdpath('data')`. If 
 vim.opt.runtimepath:remove(vim.fn.expand('~/.config/nvim'))
 vim.opt.packpath:remove(vim.fn.expand('~/.local/share/nvim/site'))
 
-vim.opt.runtimepath:append(vim.fn.expand('/tmp/nvim-config'))
-vim.opt.packpath:append(vim.fn.expand('/tmp/nvim-config'))
+local config_dir = '/tmp/nvim-config'
+
+vim.opt.runtimepath:append(config_dir)
+vim.opt.packpath:append(config_dir)
 
 -- Install minpac
-local install_path = '/tmp/nvim-config/pack/minpac/opt/minpac'
+local install_path = config_dir .. '/pack/minpac/opt/minpac'
 local install_plugins = false
 
 if vim.fn.empty(vim.fn.glob(install_path)) > 0 then
