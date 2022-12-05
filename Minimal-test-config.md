@@ -1,6 +1,6 @@
 This minimal config will install all plugins in `/tmp/nvim-config/`.
 
-Neovim will allow you to use an alternate config file using the `-u` flag. So you can test this config with this command.
+Neovim will allow you to use an alternate config file using the `-u` flag. So you can test the config with this command.
 
 ```sh
 nvim -u /path/to/test-config.lua
