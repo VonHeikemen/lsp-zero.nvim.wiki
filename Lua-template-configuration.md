@@ -1,4 +1,4 @@
-Make sure to download [packer.nvim](https://github.com/wbthomason/packer.nvim) (the plugin manager) before you copy this code into your config.
+Make sure to download [packer.nvim](https://github.com/wbthomason/packer.nvim) (the plugin manager) before you copy this code into your config (`init.lua`).
 
 The first time you open neovim it'll throw an error. Don't worry about it, its because you don't have the plugins installed. Ignore the error then execute the command `:PackerSync`, then restart neovim.
 
