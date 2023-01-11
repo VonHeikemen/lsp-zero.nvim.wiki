@@ -1,7 +1,5 @@
 Make sure to download [vim-plug](https://github.com/junegunn/vim-plug) (the plugin manager) before you copy this code into your config (`init.vim`).
 
-The first time you open neovim it'll throw an error. Don't worry about it, its because you don't have the plugins installed. Ignore the error then execute the command `:PlugInstall`, then restart neovim.
-
 One more thing: after you install a language server with `mason.nvim` there is a good chance the server won't be able to initialize correctly. Try to "refresh" the file with the command `:edit`, and if that doesn't work restart neovim.
 
 ```vim
