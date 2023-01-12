@@ -70,16 +70,12 @@ local function lsp_settings()
 
   vim.lsp.handlers['textDocument/hover'] = vim.lsp.with(
     vim.lsp.handlers.hover,
-    {
-      border = 'rounded',
-    }
+    {border = 'rounded'}
   )
 
   vim.lsp.handlers['textDocument/signatureHelp'] = vim.lsp.with(
     vim.lsp.handlers.signature_help,
-    {
-      border = 'rounded',
-    }
+    {border = 'rounded'}
   )
 
   local command = vim.api.nvim_create_user_command
@@ -112,14 +108,13 @@ lsp_settings()
 require('mason').setup({})
 require('mason-lspconfig').setup({})
 
-require('mason-lspconfig').setup_handlers({
-  function(server_name)
-    require('lspconfig')[server_name].setup({
-      on_attach = lsp_attach,
-      capabilities = require('cmp_nvim_lsp').default_capabilities(),
-    })
-  end
-})
+local get_servers = require('mason-lspconfig').get_installed_servers
+for _, server_name in ipairs(get_servers()) do
+  require('lspconfig')[server_name].setup({
+    on_attach = lsp_attach,
+    capabilities = require('cmp_nvim_lsp').default_capabilities(),
+  })
+end
 
 
 ---
@@ -203,7 +198,7 @@ local cmp_config = {
     -- toggle completion
     ['<C-e>'] = cmp.mapping(function(fallback)
       if cmp.visible() then
-        cmp.close()
+        cmp.abort()
         fallback()
       else
         cmp.complete()
