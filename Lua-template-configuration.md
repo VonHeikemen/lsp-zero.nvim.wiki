@@ -12,22 +12,21 @@ require('packer').startup(function(use)
     'VonHeikemen/lsp-zero.nvim',
     requires = {
       -- LSP Support
-      {'neovim/nvim-lspconfig'},
-      {'williamboman/mason.nvim'},
-      {'williamboman/mason-lspconfig.nvim'},
+      {'neovim/nvim-lspconfig'},             -- Required
+      {'williamboman/mason.nvim'},           -- Optional
+      {'williamboman/mason-lspconfig.nvim'}, -- Optional
 
       -- Autocompletion
-      {'hrsh7th/nvim-cmp'},
-      {'hrsh7th/cmp-buffer'},
-      {'hrsh7th/cmp-path'},
-      {'saadparwaiz1/cmp_luasnip'},
-      {'hrsh7th/cmp-nvim-lsp'},
-      {'hrsh7th/cmp-nvim-lua'},
+      {'hrsh7th/nvim-cmp'},         -- Required
+      {'hrsh7th/cmp-nvim-lsp'},     -- Required
+      {'hrsh7th/cmp-buffer'},       -- Optional
+      {'hrsh7th/cmp-path'},         -- Optional
+      {'saadparwaiz1/cmp_luasnip'}, -- Optional
+      {'hrsh7th/cmp-nvim-lua'},     -- Optional
 
       -- Snippets
-      {'L3MON4D3/LuaSnip'},
-      -- Snippet Collection (Optional)
-      {'rafamadriz/friendly-snippets'},
+      {'L3MON4D3/LuaSnip'},             -- Required
+      {'rafamadriz/friendly-snippets'}, -- Optional
     }
   }
 end)
@@ -41,10 +40,12 @@ lsp.preset('recommended')
 
 -- See :help lsp-zero-preferences
 lsp.set_preferences({
-  call_servers = 'local', -- set to 'global' to opt-out of using mason.nvim
   set_lsp_keymaps = true, -- set to false if you want to configure your own keybindings
   manage_nvim_cmp = true, -- set to false if you want to configure nvim-cmp on your own
 })
+
+-- (Optional) Configure lua language server for neovim
+-- lsp.nvim_workspace()
 
 lsp.setup()
 ```
