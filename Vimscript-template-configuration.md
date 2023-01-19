@@ -22,7 +22,7 @@ call plug#begin()
   Plug 'rafamadriz/friendly-snippets' " Optional
 
   " LSP Setup
-  Plug 'VonHeikemen/lsp-zero.nvim'
+  Plug 'VonHeikemen/lsp-zero.nvim', {'branch': 'v1.x'}
 call plug#end()
 
 set signcolumn=yes
