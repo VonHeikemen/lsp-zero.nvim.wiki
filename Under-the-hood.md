@@ -1,9 +1,13 @@
 I realize some people would want to know what the "recommended" preset does under the hood when you write this.
 
 ```lua
-local lsp = require('lsp-zero')
+local lsp = require('lsp-zero').preset({
+  name = 'minimal',
+  set_lsp_keymaps = true,
+  manage_nvim_cmp = true,
+  suggest_lsp_servers = false,
+})
 
-lsp.preset('recommended')
 lsp.setup()
 ```
 
